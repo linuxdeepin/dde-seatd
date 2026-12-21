@@ -234,6 +234,21 @@ static int create_vt_event_pipe(int pipefd[2]) {
 
 static void *server_vt_event_loop(void *data) {
 	struct server *server = data;
+
+	if (pthread_setcanceltype(PTHREAD_CANCEL_ASYNCHRONOUS, NULL) != 0) {
+		/*
+		 * Logging is safe here because async cancellation is not enabled
+		 * yet. Returning avoids blocking in VT_WAITEVENT with deferred
+		 * cancellation and hanging server_finish().
+		 */
+		log_error("Could not enable asynchronous cancellation for VT event thread");
+		return NULL;
+	}
+
+	/*
+	 * This loop runs with async cancellation enabled and must remain
+	 * async-cancel-safe: no malloc, locks, or logging.
+	 */
 	while (atomic_load(&server->vt_event_running)) {
 		struct vt_event event = {
 			.event = VT_EVENT_SWITCH,

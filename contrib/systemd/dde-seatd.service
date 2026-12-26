@@ -19,6 +19,7 @@ IOSchedulingPriority=0
 # Filesystem lockdown
 ProtectHome=true
 ProtectSystem=strict
+ReadWritePaths=/run
 ProtectKernelTunables=true
 ProtectControlGroups=true
 PrivateTmp=true
